@@ -8,7 +8,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initNeuvCursor();
   initThemeToggle();
   initHeroIntro();
-  initHeroScrollAnimation();
   initHorizontalGallery();
   initProjectModals();
   initBookingModal();
@@ -868,22 +867,24 @@ function initProjectModals() {
 /* --------------------------------------------------------------------------
    5. Discovery Consultation Booking Modal & Retainer Preselection
    -------------------------------------------------------------------------- */
-function openBookingWithPlan(planName = 'Growth', planPrice = '₹9,999/month') {
+function openBookingWithPlan(planName = 'Growth', planPrice = '₹23,999/month') {
   const bookingModal = document.getElementById('bookingModal');
   if (!bookingModal) return;
 
   const badgeText = document.getElementById('formPlanBadgeText');
   const planPills = document.querySelectorAll('#planPillsContainer .neuv-pill');
 
-  let targetValue = 'Growth — ₹9,999/month';
+  let targetValue = 'Growth — ₹23,999/month';
   const nameLower = planName.toLowerCase();
 
   if (nameLower.includes('starter')) {
-    targetValue = 'Starter — ₹4,999/month';
+    targetValue = 'Starter — ₹11,999/month';
   } else if (nameLower.includes('growth')) {
-    targetValue = 'Growth — ₹9,999/month';
+    targetValue = 'Growth — ₹23,999/month';
   } else if (nameLower.includes('premium')) {
-    targetValue = 'Premium — ₹17,999/month';
+    targetValue = 'Premium — ₹34,999/month';
+  } else if (nameLower.includes('single') || nameLower.includes('reel')) {
+    targetValue = 'Single Reel — ₹3,000–₹4,500/reel';
   } else if (nameLower.includes('shoot') || nameLower.includes('model')) {
     targetValue = 'On-Site Model Shoot — ₹3,500–₹5,000/session';
   } else if (nameLower.includes('custom')) {
@@ -907,8 +908,8 @@ function openBookingWithPlan(planName = 'Growth', planPrice = '₹9,999/month') 
     }
   });
 
-  // Pre-adjust focus services if model shoot was requested
-  if (nameLower.includes('shoot') || nameLower.includes('model')) {
+  // Pre-adjust focus services if single reel or model shoot was requested
+  if (nameLower.includes('single') || nameLower.includes('reel') || nameLower.includes('shoot') || nameLower.includes('model')) {
     const reelsCb = document.querySelector('input[name="services"][value="Reels & Video"]');
     if (reelsCb) {
       reelsCb.checked = true;
@@ -934,7 +935,7 @@ function initBookingModal() {
   if (!bookingModal) return;
 
   function openBooking() {
-    openBookingWithPlan('Growth', '₹9,999/month');
+    openBookingWithPlan('Growth', '₹23,999/month');
   }
 
   function closeBooking() {
@@ -963,7 +964,7 @@ function initPricingInteractions() {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       const plan = btn.getAttribute('data-plan') || 'Growth';
-      const price = btn.getAttribute('data-price') || '₹9,999/month';
+      const price = btn.getAttribute('data-price') || '₹23,999/month';
       openBookingWithPlan(plan, price);
     });
   });
@@ -980,14 +981,14 @@ function initPricingAnimations() {
   const words = pricingSection.querySelectorAll('.pricing-titre-section .mot');
   const lead = pricingSection.querySelector('.pricing-lead');
   const cards = pricingSection.querySelectorAll('.pricing-card');
-  const addon = document.getElementById('shootAddon');
+  const addons = pricingSection.querySelectorAll('.pricing-addon-panel');
 
   // Initial setup with subtle displacement
   gsap.set([kicker, subnote], { opacity: 0, y: 14 });
   if (words.length) gsap.set(words, { yPercent: 110, opacity: 0 });
   if (lead) gsap.set(lead, { opacity: 0, y: 20 });
   if (cards.length) gsap.set(cards, { opacity: 0, y: 36 });
-  if (addon) gsap.set(addon, { opacity: 0, y: 30 });
+  if (addons.length) gsap.set(addons, { opacity: 0, y: 30 });
 
   let animated = false;
 
@@ -1001,7 +1002,7 @@ function initPricingAnimations() {
           .to(words, { yPercent: 0, opacity: 1, duration: 0.8, stagger: 0.08 }, '-=0.35')
           .to(lead, { opacity: 1, y: 0, duration: 0.65 }, '-=0.4')
           .to(cards, { opacity: 1, y: 0, duration: 0.85, stagger: 0.12 }, '-=0.3')
-          .to(addon, { opacity: 1, y: 0, duration: 0.8 }, '-=0.4');
+          .to(addons, { opacity: 1, y: 0, duration: 0.8, stagger: 0.1 }, '-=0.4');
 
         observer.unobserve(entry.target);
       }
@@ -1058,7 +1059,7 @@ function initConsultationForm() {
     const phone = document.getElementById('clientPhone').value.trim();
     const details = document.getElementById('brandDetails').value.trim();
 
-    const selectedPlan = form.querySelector('input[name="selectedPlan"]:checked')?.value || 'Growth — ₹9,999/month';
+    const selectedPlan = form.querySelector('input[name="selectedPlan"]:checked')?.value || 'Growth — ₹23,999/month';
 
     const selectedServices = Array.from(form.querySelectorAll('input[name="services"]:checked'))
       .map(cb => cb.value)
@@ -1090,158 +1091,5 @@ function initConsultationForm() {
   });
 }
 
-/* --------------------------------------------------------------------------
-   8. neuv.fr Hero Architectural Scroll Animation & Kinetic Blueprint
-   -------------------------------------------------------------------------- */
-function initHeroScrollAnimation() {
-  const heroScene = document.getElementById('heroScene');
-  const planGrid = document.getElementById('planGrid');
-  const heroStatement = document.getElementById('heroStatement');
-  const motRadical = document.getElementById('motRadical');
-  const motGrowth = document.getElementById('motGrowth');
-  const motDirection = document.getElementById('motDirection');
-  const heroIndicator = document.getElementById('heroIndicator');
-  const heroMeta = document.getElementById('heroMeta');
-  const heroScrollCue = document.getElementById('heroScrollCue');
 
-  if (!heroScene || !planGrid || !heroStatement || !motRadical || !motDirection) return;
-
-  // Don't run heavy transforms if user prefers reduced motion
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  let vLines = [];
-  let hLines = [];
-  let coteEls = [];
-
-  // 1. Build the architectural blueprint plan grid
-  function buildPlanGrid() {
-    planGrid.innerHTML = '';
-    vLines = [];
-    hLines = [];
-    coteEls = [];
-
-    const isMobile = window.innerWidth < 768;
-    const marge = isMobile ? 20 : 32;
-    const larg = window.innerWidth - 2 * marge;
-
-    // 13 vertical column guidelines
-    for (let i = 0; i <= 12; i++) {
-      const v = document.createElement('i');
-      v.className = (i === 0 || i === 12) ? 'v bord' : 'v';
-      v.style.left = `${marge + (larg * i) / 12}px`;
-      planGrid.appendChild(v);
-      vLines.push(v);
-    }
-
-    // 3 horizontal guidelines (at 14%, 50%, 86%)
-    [0.14, 0.50, 0.86].forEach((y) => {
-      const h = document.createElement('i');
-      h.className = 'h';
-      h.style.top = `${y * 100}%`;
-      planGrid.appendChild(h);
-      hLines.push(h);
-    });
-
-    // Blueprint annotations (cotes)
-    const annotations = [
-      { text: 'COL 01', x: `${marge + 8}px`, y: 'calc(14% + 8px)' },
-      { text: 'COL 12', x: `${window.innerWidth - marge - 64}px`, y: 'calc(14% + 8px)' },
-      { text: `GRID · 12 × ${Math.round(larg / 12)} PX`, x: `${marge + 8}px`, y: 'calc(86% + 8px)' }
-    ];
-
-    annotations.forEach(({ text, x, y }) => {
-      const c = document.createElement('span');
-      c.className = 'cote';
-      c.textContent = text;
-      c.style.left = x;
-      c.style.top = y;
-      planGrid.appendChild(c);
-      coteEls.push(c);
-    });
-  }
-
-  buildPlanGrid();
-
-  let resizeTimer;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(buildPlanGrid, 150);
-  });
-
-  // 2. Smooth Lerp Scroll Animation Loop
-  let targetProgress = 0;
-  let currentProgress = 0;
-  let isTicking = false;
-
-  function onScroll() {
-    const sceneTop = heroScene.offsetTop;
-    const sceneHeight = heroScene.offsetHeight;
-    const maxScroll = sceneHeight - window.innerHeight;
-
-    if (maxScroll <= 0) return;
-
-    targetProgress = Math.min(1, Math.max(0, (window.scrollY - sceneTop) / maxScroll));
-
-    if (!isTicking) {
-      isTicking = true;
-      requestAnimationFrame(renderScrollFrame);
-    }
-  }
-
-  function renderScrollFrame() {
-    // Smooth lerp damping
-    currentProgress += (targetProgress - currentProgress) * 0.16;
-
-    if (Math.abs(targetProgress - currentProgress) < 0.001) {
-      currentProgress = targetProgress;
-    }
-
-    const p = currentProgress;
-    const isMobile = window.innerWidth < 768;
-    const shift = isMobile ? window.innerWidth * 0.08 : window.innerWidth * 0.15;
-
-    // A. Animate Vertical Guidelines (drawn downwards)
-    vLines.forEach((v, i) => {
-      const localP = Math.min(1, Math.max(0, (p - i * 0.012) / 0.48));
-      v.style.transform = `scaleY(${localP.toFixed(4)})`;
-    });
-
-    // B. Animate Horizontal Guidelines (drawn across)
-    hLines.forEach((h, i) => {
-      const localP = Math.min(1, Math.max(0, (p - 0.04 - i * 0.02) / 0.42));
-      h.style.transform = `scaleX(${localP.toFixed(4)})`;
-    });
-
-    // C. Fade In Blueprint Cotes
-    coteEls.forEach((c) => {
-      c.style.opacity = p > 0.12 ? Math.min(0.7, (p - 0.12) / 0.22).toFixed(3) : '0';
-    });
-
-    // D. Kinetic Word Transforms (RADICAL right, DIRECTION. left, GROWTH centered)
-    motRadical.style.transform = `translate3d(${(p * shift).toFixed(1)}px, 0, 0)`;
-    if (motGrowth) {
-      motGrowth.style.transform = `scale(${(1 + p * 0.04).toFixed(3)})`;
-    }
-    motDirection.style.transform = `translate3d(${(-p * shift).toFixed(1)}px, 0, 0)`;
-
-    // E. Variable Font Width & 3D Perspective Depth
-    heroStatement.style.fontVariationSettings = `'wdth' ${(62 + p * 18).toFixed(1)}`;
-    heroStatement.style.transform = `perspective(1100px) translate3d(0, ${(-p * 32).toFixed(1)}px, ${(-p * 140).toFixed(1)}px)`;
-
-    // F. Fade Out Hero Meta, Indicator, and Scroll Cue
-    const fade = Math.max(0, 1 - p * 2.6).toFixed(3);
-    if (heroIndicator) heroIndicator.style.opacity = (fade * 0.85).toString();
-    if (heroMeta) heroMeta.style.opacity = fade;
-    if (heroScrollCue) heroScrollCue.style.opacity = fade;
-
-    if (Math.abs(targetProgress - currentProgress) > 0.0005) {
-      requestAnimationFrame(renderScrollFrame);
-    } else {
-      isTicking = false;
-    }
-  }
-
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-}
 

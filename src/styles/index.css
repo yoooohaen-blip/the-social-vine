@@ -495,22 +495,16 @@ html.intro-active body {
 
 
 /* ==========================================================================
-   HERO SCROLL ANIMATION SCENE & ARCHITECTURAL GRID (neuv.fr style)
+   STATIC EDITORIAL HERO SECTION
    ========================================================================== */
 .hero-pinned-scene {
   position: relative;
-  height: 220vh;
-}
-
-@media (max-width: 768px) {
-  .hero-pinned-scene {
-    height: 160vh;
-  }
+  height: 100vh;
+  height: 100svh;
 }
 
 .hero-sticky-stage {
-  position: sticky;
-  top: 0;
+  position: relative;
   height: 100vh;
   height: 100svh;
   overflow: hidden;
@@ -518,49 +512,6 @@ html.intro-active body {
   align-items: center;
   justify-content: center;
   background-color: transparent;
-  perspective: 1200px;
-}
-
-/* The Architectural Plan Blueprint Lines (draws on scroll) */
-.plan {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.plan .v, .plan .h {
-  position: absolute;
-  background-color: var(--trait);
-  will-change: transform;
-}
-
-.plan .v {
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  transform-origin: top;
-  transform: scaleY(0);
-}
-
-.plan .h {
-  left: 0;
-  right: 0;
-  height: 1px;
-  transform-origin: left;
-  transform: scaleX(0);
-}
-
-.plan .cote {
-  position: absolute;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  color: var(--gris);
-  opacity: 0;
-  transition: opacity 0.25s var(--ease);
-  pointer-events: none;
-  text-transform: uppercase;
 }
 
 .hero-neuv {
@@ -603,8 +554,6 @@ html.intro-active body {
   margin-left: -0.03em;
   margin-bottom: clamp(1.75rem, 3.5vh, 3rem);
   user-select: none;
-  transform-style: preserve-3d;
-  will-change: transform, font-variation-settings;
 }
 
 .hero-statement .ligne {
@@ -612,7 +561,6 @@ html.intro-active body {
 }
 
 .hero-statement .ligne .mot {
-  will-change: transform;
   display: inline-block;
 }
 
@@ -1344,7 +1292,13 @@ html.intro-active body {
   transform: translate3d(3px, -3px, 0);
 }
 
-/* Horizontal Add-On: On-Site Model Shoot */
+/* Horizontal Add-Ons: Single Reel & On-Site Model Shoot */
+.pricing-addons-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
 .pricing-addon-panel {
   display: grid;
   grid-template-columns: 1.6fr 1fr;
